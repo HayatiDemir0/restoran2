@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEVA | Culinary Art</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        /* --- GLOBAL DEĞİŞKENLER & RESET --- */
+        :root {
+            --bg-color: #F8F7F5;
+            --surface-color: #FFFFFF;
+            --text-dark: #0A0A0A;
+            --text-muted: #7A7A7A;
+            --accent-gold: #B59E75;
+            --accent-gold-light: rgba(181, 158, 117, 0.12);
+            --border-light: rgba(0, 0, 0, 0.08);
+            --header-height: 100px;
+            --transition-slow: 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: var(--header-height);
+        }
+
+        body {
+            font-family: 'Jost', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            font-weight: 300;
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .brand-logo, .serif-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-weight: 300;
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+
+        /* --- DİNAMİK HEADER --- */
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            height: var(--header-height);
+            padding: 0 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: transparent;
+            transition: background-color 0.4s ease, backdrop-filter 0.4s ease, border-bottom 0.4s ease;
+            z-index: 1000;
+        }
+
+        header.scrolled {
+            background-color: rgba(248, 247, 245, 0.92);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .brand-logo {
+            font-size: 2rem;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            text-decoration: none;
+            color: var(--text-dark);
+            flex-shrink: 0;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+        }
+
+        nav a {
+            margin-left: 4rem;
+            text-decoration: none;
+            color: var(--text-dark);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            position: relative;
+            padding-bottom: 0.5rem;
+            font-weight: 400;
+            white-space: nowrap;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 1px;
+            bottom: 0;
+            left: 50%;
+            background-color: var(--accent-gold);
+            transition: width 0.4s ease, left 0.4s ease;
+        }
+
+        nav a:hover::after { width: 100%; left: 0; }
+        nav a:hover { color: var(--accent-gold); }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            background: none;
+            border: none;
+            padding: 4px;
+            z-index: 1100;
+        }
+
+        .hamburger span {
+            display: block;
+            height: 1px;
+            width: 100%;
+            background-color: var(--text-dark);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: center;
+        }
+
+        .hamburger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+        .hamburger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+
+        /* Mobile Nav Drawer */
+        .mobile-nav {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-color);
+            z-index: 1050;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 3rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .mobile-nav.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .mobile-nav a {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 2.5rem;
+            font-weight: 300;
+            text-decoration: none;
+            color: var(--text-dark);
+            letter-spacing: 0.1em;
+            transition: color 0.3s;
+        }
+
+        .mobile-nav a:hover { color: var(--accent-gold); }
+
+        /* --- ANİMASYON SINIFLARI --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all var(--transition-slow);
+        }
+
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        .delay-1 { transition-delay: 0.2s; }
+
+        /* --- ORTAK LAYOUT --- */
+        section {
+            padding: 8rem 8%;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 4rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(2rem, 5vw, 3rem);
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3em;
+            color: var(--accent-gold);
+        }
+
+        /* --- 1. ANA SAYFA --- */
+        #ana-sayfa {
+            margin-top: var(--header-height);
+            padding-top: 2rem;
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            gap: 5rem;
+            align-items: center;
+            min-height: 85vh;
+        }
+
+        .hero-text h1 {
+            font-size: clamp(2.4rem, 5vw, 4.5rem);
+            line-height: 1.05;
+            margin-bottom: 2.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .hero-text p {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            margin-bottom: 3.5rem;
+            max-width: 90%;
+            line-height: 1.9;
+        }
+
+        .hero-cta {
+            display: inline-block;
+            text-decoration: none;
+            font-family: 'Jost', sans-serif;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--accent-gold);
+            padding-bottom: 0.4rem;
+            transition: color 0.3s, letter-spacing 0.3s;
+        }
+
+        .hero-cta:hover {
+            color: var(--accent-gold);
+            letter-spacing: 0.35em;
+        }
+
+        .hero-image-wrapper {
+            position: relative;
+            width: 100%;
+            height: 700px;
+            overflow: hidden;
+            border-radius: 2px;
+            background-color: #EAEAEA;
+        }
+
+        .hero-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scale(1.05);
+            transition: transform 1.5s ease;
+        }
+
+        .hero-image-wrapper:hover img { transform: scale(1); }
+
+        /* --- 2. ATMOSFER --- */
+        #atmosfer {
+            background-color: var(--surface-color);
+            padding: 8rem 8%;
+            border-top: 1px solid var(--border-light);
+            max-width: 100%;
+        }
+
+        #atmosfer > * {
+            max-width: 1600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .image-gallery {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr 1fr;
+            gap: 2rem;
+            height: 600px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .gallery-img {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #EAEAEA;
+        }
+
+        .gallery-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 1s ease;
+        }
+
+        .gallery-img:hover img { transform: scale(1.03); }
+        .gallery-img:nth-child(2) { transform: translateY(-40px); }
+
+        /* --- 3. MENÜ --- */
+        #menu {
+            border-top: 1px solid var(--border-light);
+            border-bottom: 1px solid var(--border-light);
+            min-height: 800px;
+        }
+
+        .menu-tabs {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 5rem;
+        }
+
+        .tab-btn {
+            background-color: transparent;
+            border: 1px solid var(--accent-gold);
+            border-radius: 50px;
+            font-family: 'Jost', sans-serif;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--text-dark);
+            cursor: pointer;
+            padding: 0.8rem 2.5rem;
+            transition: all 0.4s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover,
+        .tab-btn.active {
+            background-color: var(--accent-gold);
+            color: #FFFFFF;
+            box-shadow: 0 8px 20px rgba(181, 158, 117, 0.25);
+            border-color: var(--accent-gold);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeInTab 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeInTab {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .menu-items-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem 6rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            cursor: default;
+        }
+
+        .menu-item-img {
+            width: 90px;
+            height: 90px;
+            flex-shrink: 0;
+            overflow: hidden;
+            border-radius: 50%;
+            background-color: #EAEAEA;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+        }
+
+        .menu-item-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s ease;
+        }
+
+        .menu-item:hover .menu-item-img img { transform: scale(1.15) rotate(2deg); }
+
+        .item-details { flex-grow: 1; }
+
+        .item-details h4 {
+            font-size: 1.4rem;
+            color: var(--text-dark);
+            margin-bottom: 0.2rem;
+            font-weight: 400;
+            line-height: 1.3;
+        }
+
+        .item-details .item-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-style: italic;
+            font-family: 'Cormorant Garamond', serif;
+            margin-bottom: 0.5rem;
+        }
+
+        .item-price {
+            display: inline-block;
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: black;
+            letter-spacing: 0.05em;
+        }
+
+        .item-divider {
+            grid-column: 1 / -1;
+            height: 1px;
+            background: var(--border-light);
+            margin: 0.5rem 0;
+        }
+
+        /* --- 4. İLETİŞİM --- */
+        #iletisim {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8rem;
+            align-items: center;
+        }
+
+        .info-block { margin-bottom: 3rem; }
+
+        .info-block h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.25em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .info-block p {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .nfc-badge {
+            margin-top: 4rem;
+            padding: 2.5rem;
+            background-color: var(--surface-color);
+            border: 1px solid var(--accent-gold);
+            text-align: center;
+        }
+
+        .nfc-badge h4 {
+            font-size: 1.4rem;
+            color: var(--accent-gold);
+            margin-bottom: 0.5rem;
+        }
+
+        .nfc-badge p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+        }
+
+        .contact-image-wrapper {
+            width: 100%;
+            height: 650px;
+            overflow: hidden;
+            background-color: #EAEAEA;
+        }
+
+        .contact-image-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            background-color: #111111;
+            color: #FFFFFF;
+            padding: 6rem 8% 3rem 8%;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 4rem;
+            margin-bottom: 6rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 4rem;
+        }
+
+        .footer-brand h2 {
+            font-size: 2.5rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-brand p {
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            max-width: 300px;
+        }
+
+        .footer-col h4 {
+            font-family: 'Jost', sans-serif;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--accent-gold);
+            margin-bottom: 2rem;
+            font-weight: 400;
+        }
+
+        .footer-col ul { list-style: none; }
+        .footer-col ul li { margin-bottom: 1rem; }
+
+        .footer-col ul li a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.3s;
+        }
+
+        .footer-col ul li a:hover { color: #FFF; }
+
+        .footer-col p {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            line-height: 1.8;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            letter-spacing: 0.1em;
+            color: rgba(255,255,255,0.4);
+            text-transform: uppercase;
+        }
+
+        .agency-signature {
+            color: var(--accent-gold);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .agency-signature:hover { color: #FFF; }
+
+        /* ================================
+           RESPONSIVE — TABLET (≤ 1024px)
+        ================================ */
+        @media (max-width: 1024px) {
+            :root { --header-height: 80px; }
+
+            nav { display: none; }
+            .hamburger { display: flex; }
+            .mobile-nav { display: flex; }
+
+            #ana-sayfa {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                min-height: auto;
+                padding-bottom: 5rem;
+            }
+
+            .hero-image-wrapper { height: 55vw; min-height: 300px; }
+
+            #iletisim {
+                grid-template-columns: 1fr;
+                gap: 4rem;
+            }
+
+            .contact-image-wrapper { height: 400px; }
+
+            .image-gallery {
+                grid-template-columns: 1fr;
+                height: auto;
+                gap: 1.5rem;
+            }
+
+            .gallery-img { height: 350px; }
+            .gallery-img:nth-child(2) { transform: translateY(0); }
+
+            .menu-items-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 3rem;
+            }
+        }
+
+        /* ================================
+           RESPONSIVE — MOBILE (≤ 768px)
+        ================================ */
+        @media (max-width: 768px) {
+            section {
+                padding: 5rem 6%;
+            }
+
+            #ana-sayfa {
+                padding-top: 1rem;
+                padding-bottom: 4rem;
+                gap: 2.5rem;
+            }
+
+            .hero-text p { max-width: 100%; font-size: 1rem; }
+
+            .hero-image-wrapper { height: 70vw; }
+
+            .image-gallery { gap: 1rem; }
+            .gallery-img { height: 280px; }
+
+            .menu-tabs { gap: 0.75rem; }
+
+            .tab-btn {
+                padding: 0.65rem 1.6rem;
+                font-size: 0.75rem;
+            }
+
+            .menu-item { gap: 1.5rem; }
+            .menu-item-img { width: 75px; height: 75px; }
+
+            .item-details h4 { font-size: 1.2rem; }
+
+            .nfc-badge { padding: 2rem 1.5rem; }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+        }
+
+        /* ================================
+           RESPONSIVE — SMALL (≤ 480px)
+        ================================ */
+        @media (max-width: 480px) {
+            :root { --header-height: 70px; }
+
+            header { padding: 0 5%; }
+            section { padding: 4rem 5%; }
+
+            .brand-logo { font-size: 1.6rem; }
+
+            .hero-image-wrapper { height: 80vw; }
+
+            .mobile-nav a { font-size: 2rem; }
+
+            .tab-btn {
+                padding: 0.55rem 1.2rem;
+                font-size: 0.7rem;
+                letter-spacing: 0.1em;
+            }
+
+            .menu-item { flex-direction: column; align-items: flex-start; gap: 1rem; }
+            .menu-item-img { width: 65px; height: 65px; }
+
+            #iletisim { gap: 3rem; }
+            .info-block p { font-size: 1rem; }
+
+            .footer-grid { gap: 2rem; }
+
+            .contact-image-wrapper { height: 300px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header id="navbar">
+        <a href="#ana-sayfa" class="brand-logo">Neva</a>
+        <nav>
+            <a href="#ana-sayfa">Ana Sayfa</a>
+            <a href="#atmosfer">Atmosfer</a>
+            <a href="#menu">Menü</a>
+            <a href="#iletisim">İletişim</a>
+        </nav>
+        <button class="hamburger" id="hamburger" aria-label="Menüyü aç">
+            <span></span><span></span><span></span>
+        </button>
+    </header>
+
+    <!-- Mobile Navigation Drawer -->
+    <div class="mobile-nav" id="mobileNav">
+        <a href="#ana-sayfa" class="mobile-link">Ana Sayfa</a>
+        <a href="#atmosfer" class="mobile-link">Atmosfer</a>
+        <a href="#menu" class="mobile-link">Menü</a>
+        <a href="#iletisim" class="mobile-link">İletişim</a>
+    </div>
+
+    <section id="ana-sayfa">
+        <div class="hero-text reveal">
+            <h1>Sanatın ve Toprağın Zarif Kesişimi.</h1>
+            <p>Neva, sıradanlığın ötesinde, her bir detayı ince düşünülmüş bir gastronomi atölyesidir. Minimalist
+                yaklaşımımız ve A-sınıfı mutfak felsefemizle malzemeyi sanata dönüştürüyoruz.</p>
+            <a href="#menu" class="hero-cta">Menüyü Keşfet</a>
+        </div>
+        <div class="hero-image-wrapper reveal delay-1">
+            <img src="img/hero-home.jpg" alt="NEVA Gastronomy Concept">
+        </div>
+    </section>
+
+    <section id="atmosfer">
+        <div class="section-header reveal">
+            <p>Mekânın Ruhu</p>
+            <h2>İçselleştirilmiş Sadelik</h2>
+        </div>
+        <div class="image-gallery reveal delay-1">
+            <div class="gallery-img"><img src="img/atmosfer-1.jpg" alt="Atmosfer Detay"></div>
+            <div class="gallery-img"><img src="img/atmosfer-2.jpg" alt="Restoran Genel"></div>
+            <div class="gallery-img"><img src="img/atmosfer-3jpg" alt="Masa Düzeni"></div>
+        </div>
+    </section>
+
+    <section id="menu">
+        <div class="section-header reveal">
+            <p>Sezon Seçkisi</p>
+            <h2>Genişletilmiş Kürasyon</h2>
+        </div>
+
+        <div class="reveal delay-1">
+            <div class="menu-tabs">
+                <button class="tab-btn active" onclick="openMenu(event, 'baslangiclar')">Başlangıçlar</button>
+                <button class="tab-btn" onclick="openMenu(event, 'ana-yemekler')">Ana Yemekler</button>
+                <button class="tab-btn" onclick="openMenu(event, 'tatlilar')">İmza Tatlılar</button>
+            </div>
+
+            <!-- BAŞLANGIÇLAR -->
+            <div id="baslangiclar" class="tab-content active">
+                <div class="menu-items-grid">
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/TrüflüEnginarKalbi.jpg" alt="Trüflü Enginar"></div>
+                        <div class="item-details">
+                            <h4>Trüflü Enginar Kalbi</h4>
+                            <p class="item-desc">Yaban mantarları emülsiyonu ve fındık kırıkları</p>
+                            <span class="item-price">₺ 380</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/KözKökSebzeler.jpg" alt="Köz Sebzeler"></div>
+                        <div class="item-details">
+                            <h4>Köz Kök Sebzeler</h4>
+                            <p class="item-desc">Fermente keçi kreması, isli yağ sızıntısı</p>
+                            <span class="item-price">₺ 290</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/DenizTuzuveKuşkonmaz.jpg" alt="Kuşkonmaz"></div>
+                        <div class="item-details">
+                            <h4>Deniz Tuzu ve Kuşkonmaz</h4>
+                            <p class="item-desc">Taze narenciye sosu ve kavrulmuş badem</p>
+                            <span class="item-price">₺ 320</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/DanaCarpaccio.jpg" alt="Carpaccio"></div>
+                        <div class="item-details">
+                            <h4>Dana Carpaccio</h4>
+                            <p class="item-desc">Kurutulmuş domates ve çam fıstığı eşliğinde</p>
+                            <span class="item-price">₺ 450</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ANA YEMEKLER -->
+            <div id="ana-yemekler" class="tab-content">
+                <div class="menu-items-grid">
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/AğırAteşteDanaYanak.jpg" alt="Dana Yanak"></div>
+                        <div class="item-details">
+                            <h4>Ağır Ateşte Dana Yanak</h4>
+                            <p class="item-desc">Karamelize kök kereviz püresi, siyah sarımsak</p>
+                            <span class="item-price">₺ 780</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/KırlangıçSafran.jpg"></div>
+                        <div class="item-details">
+                            <h4>Kırlangıç & Safran</h4>
+                            <p class="item-desc">Ege deniz tuzu, taze koparılmış orman otları</p>
+                            <span class="item-price">₺ 850</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/TütsülenmişÖrdekGöğsü.jpg" alt="Ördek Göğsü"></div>
+                        <div class="item-details">
+                            <h4>Tütsülenmiş Ördek Göğsü</h4>
+                            <p class="item-desc">Yaban mersini redüksiyonu, patates pavé</p>
+                            <span class="item-price">₺ 720</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/SeafoodRavioli.jpg" alt="Deniz Ürünlü"></div>
+                        <div class="item-details">
+                            <h4>Deniz Mahsüllü Ravioli</h4>
+                            <p class="item-desc">Karides, bisque sos ve limon kabuğu rendesi</p>
+                            <span class="item-price">₺ 680</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/JosperIzgaraKuzuSırt.jpg" alt="Kuzu Sırt"></div>
+                        <div class="item-details">
+                            <h4>Josper Izgara Kuzu Sırt</h4>
+                            <p class="item-desc">Taze kekik yağı ve közlenmiş biber yatağında</p>
+                            <span class="item-price">₺ 920</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TATLILAR -->
+            <div id="tatlilar" class="tab-content">
+                <div class="menu-items-grid">
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/ModernŞambali.jpg" alt="Şambali"></div>
+                        <div class="item-details">
+                            <h4>Modern Şambali</h4>
+                            <p class="item-desc">Sakızlı dondurma ve çıtır filo hamuru ile</p>
+                            <span class="item-price">₺ 280</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/BitterÇikolataKüresi.jpg" alt="Çikolata"></div>
+                        <div class="item-details">
+                            <h4>Bitter Çikolata Küresi</h4>
+                            <p class="item-desc">Sıcak karamel sos ve taze orman meyveleri</p>
+                            <span class="item-price">₺ 320</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/YanıkLimonTart.jpg" alt="Limon Tart"></div>
+                        <div class="item-details">
+                            <h4>Yanık Limon Tart</h4>
+                            <p class="item-desc">İtalyan merengi ve fesleğen yağı</p>
+                            <span class="item-price">₺ 260</span>
+                        </div>
+                    </div>
+                    <div class="menu-item">
+                        <div class="menu-item-img"><img src="img/LavantaPannaCotta.jpg" alt="Panna Cotta"></div>
+                        <div class="item-details">
+                            <h4>Lavanta Panna Cotta</h4>
+                            <p class="item-desc">Ballı incir sosu ve bademli crumble</p>
+                            <span class="item-price">₺ 290</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="iletisim">
+        <div class="contact-info-wrap reveal">
+            <div class="section-header" style="text-align: left; margin-bottom: 3rem;">
+                <p>Buluşma Noktası</p>
+                <h2>Rezervasyon</h2>
+            </div>
+
+            <div class="info-block">
+                <h3>Restoran Adresi</h3>
+                <p>Kültür Mah. Sanat Sokak No: 12<br>Urla, İzmir / Türkiye</p>
+            </div>
+
+            <div class="info-block">
+                <h3>İletişim & Masa</h3>
+                <p class="serif-text" style="font-size: 2rem; color: var(--accent-gold); margin-top: 0.5rem;">+90 (232)
+                    000 00 00</p>
+            </div>
+
+            <div class="nfc-badge">
+                <h4 class="serif-text">Akıllı Masa Deneyimi</h4>
+                <p>Masalarımızda yer alan NFC altyapılı kartları okutarak, dijital menümüze saniyeler içinde erişebilir
+                    ve deneyiminizi Google üzerinden doğrudan puanlayabilirsiniz.</p>
+            </div>
+        </div>
+
+        <div class="contact-image-wrapper reveal delay-1">
+            <img src="img/hero-home.jpg" alt="NEVA Architecture">
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h2 class="serif-text">Neva</h2>
+                <p>Modern gastronomi çizgilerini geleneksel tekniklerle harmanlayan, zamansız bir mutfak kültürü.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Keşfet</h4>
+                <ul>
+                    <li><a href="#ana-sayfa">Ana Sayfa</a></li>
+                    <li><a href="#atmosfer">Atmosfer</a></li>
+                    <li><a href="#menu">Menü</a></li>
+                    <li><a href="#iletisim">Rezervasyon</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h4>Çalışma Saatleri</h4>
+                <p>Çarşamba - Pazartesi<br>12:00 - 23:00</p>
+                <p style="margin-top: 1rem; color: var(--accent-gold);">Salı günleri kapalıyız.</p>
+            </div>
+            <div class="footer-col">
+                <h4>Sosyal Medya</h4>
+                <ul>
+                    <li><a href="#">Instagram</a></li>
+                    <li><a href="#">LinkedIn</a></li>
+                    <li><a href="#">TripAdvisor</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <span>&copy; 2026 NEVA CULINARY. TÜM HAKLARI SAKLIDIR. KONSEPT TASARIMDIR.</span>
+            <span>Digital Experience by <a href="#" class="agency-signature">izwec</a></span>
+        </div>
+    </footer>
+
+    <script>
+        // --- Header Scroll Efekti ---
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 50);
+        });
+
+        // --- Hamburger Menü ---
+        const hamburger = document.getElementById('hamburger');
+        const mobileNav = document.getElementById('mobileNav');
+
+        hamburger.addEventListener('click', () => {
+            hamburger.classList.toggle('open');
+            mobileNav.classList.toggle('open');
+            document.body.style.overflow = mobileNav.classList.contains('open') ? 'hidden' : '';
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                hamburger.classList.remove('open');
+                mobileNav.classList.remove('open');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // --- Tab Menü ---
+        function openMenu(evt, categoryName) {
+            // Tüm içerikleri gizle
+            document.querySelectorAll('.tab-content').forEach(el => {
+                el.style.display = 'none';
+                el.classList.remove('active');
+            });
+
+            // Tüm butonların aktifliğini kaldır
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Seçilen sekmeyi göster
+            const target = document.getElementById(categoryName);
+            target.style.display = 'block';
+            setTimeout(() => target.classList.add('active'), 10);
+            evt.currentTarget.classList.add('active');
+        }
+
+        // --- Reveal Animasyonu (Intersection Observer) ---
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -50px 0px' });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // Hero elementleri sayfa yüklenince göster
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.querySelectorAll('#ana-sayfa .reveal').forEach(el => el.classList.add('active'));
+            }, 100);
+        });
+    </script>
+</body>
+</html>
